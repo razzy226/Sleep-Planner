@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sleep Planner">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+<title>Sleep Planner</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f5;
+    --bg3: #eeeeee;
+    --text: #111111;
+    --text2: #666666;
+    --text3: #999999;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --green: #1D9E75;
+    --purple: #534AB7;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --bg2: #262626;
+      --bg3: #313131;
+      --text: #f0f0f0;
+      --text2: #999999;
+      --text3: #666666;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  body { padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+
+  .app { max-width: 440px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  h1 { font-size: 17px; font-weight: 600; text-align: center; margin-bottom: 20px; color: var(--text); letter-spacing: -0.2px; }
+
+  .tabs { display: flex; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 16px; }
+  .tab { flex: 1; padding: 11px 10px; font-size: 13px; cursor: pointer; background: none; border: none; color: var(--text2); font-family: inherit; transition: background 0.12s; }
+  .tab.active { background: var(--bg2); color: var(--text); font-weight: 500; }
+
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 20px 16px; }
+
+  .sub { font-size: 11px; color: var(--text2); text-align: center; margin-bottom: 2px; }
+  .time-big { font-size: 44px; font-weight: 500; border: none; background: none; color: var(--text); width: 100%; text-align: center; font-family: inherit; padding: 6px 0; display: block; letter-spacing: -1px; }
+  .time-big:focus { outline: none; }
+
+  .tl-wrap { margin-top: 16px; }
+  .tl-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+  .tl-time { font-size: 14px; font-weight: 500; min-width: 72px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .tl-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border2); flex-shrink: 0; }
+  .tl-dot.hi { background: var(--green); }
+  .tl-dot.sleep { background: var(--purple); }
+  .tl-label { font-size: 14px; color: var(--text2); }
+  .tl-label.hi { color: var(--text); font-weight: 500; }
+  .tl-label.sleep { color: var(--text); font-weight: 500; }
+  .dim { color: var(--text3) !important; }
+  .conn { display: flex; gap: 12px; padding: 1px 0; }
+  .conn-sp { min-width: 72px; }
+  .conn-line { width: 9px; flex-shrink: 0; display: flex; justify-content: center; }
+  .conn-line::before { content: ''; width: 1px; background: var(--border); display: block; }
+  .conn-lbl { font-size: 11px; color: var(--text3); padding: 3px 0 3px 2px; }
+
+  .hero { background: var(--bg2); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 16px; }
+  .hero-label { font-size: 11px; color: var(--text2); margin-bottom: 2px; }
+  .hero-time { font-size: 32px; font-weight: 500; color: var(--text); letter-spacing: -0.5px; }
+  .hero-sub { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+  .divider { border-top: 0.5px solid var(--border); margin: 16px 0; }
+  .section-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+
+  .sett-toggle { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; cursor: pointer; border: none; background: none; width: 100%; color: var(--text2); font-size: 14px; font-family: inherit; }
+  .sett-body { padding-bottom: 8px; }
+  .fl { font-size: 12px; color: var(--text2); margin: 14px 0 6px; }
+  .fl:first-child { margin-top: 0; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .rinput { width: 68px; font-size: 15px; text-align: center; padding: 9px 8px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font-family: inherit; }
+  .rinput:focus { outline: none; border-color: var(--text3); }
+  .rlabel { font-size: 14px; color: var(--text2); }
+  .bsm { font-size: 13px; padding: 9px 16px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: none; cursor: pointer; color: var(--text2); font-family: inherit; }
+  .bsm:active { background: var(--bg2); }
+  .smsg { font-size: 12px; min-height: 16px; margin-top: 5px; color: var(--green); }
+
+  .install-hint { margin-top: 24px; padding: 14px 16px; background: var(--bg2); border-radius: var(--radius-sm); }
+  .install-hint p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .install-hint strong { color: var(--text); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Sleep Planner</h1>
+
+  <div class="tabs">
+    <button class="tab active" id="tab0" onclick="setMode('sleep')">Sleep → Arrive</button>
+    <button class="tab" id="tab1" onclick="setMode('arrive')">Arrive → Sleep</button>
+  </div>
+
+  <div class="card" id="panel"></div>
+
+  <div>
+    <button class="sett-toggle" onclick="toggleSettings()">
+      <span>Settings</span><span id="sarrow">▾</span>
+    </button>
+    <div id="sbody" class="sett-body" style="display:none;">
+
+      <div class="fl">Sleep duration</div>
+      <div class="row">
+        <input class="rinput" id="sleepHoursIn" type="number" value="8" min="1" max="14" step="0.5">
+        <span class="rlabel">hours</span>
+      </div>
+
+      <div class="fl">Drive time</div>
+      <div class="row">
+        <input class="rinput" id="driveManual" type="number" min="1" max="300" placeholder="—">
+        <span class="rlabel">min</span>
+        <button class="bsm" onclick="setManualDrive()">Set</button>
+      </div>
+      <div class="smsg" id="driveStatus"></div>
+
+      <div class="fl">Get-ready time</div>
+      <div class="row">
+        <input class="rinput" id="readyInput" type="number" value="40" min="0" max="180">
+        <span class="rlabel">min</span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="install-hint" id="installHint">
+    <p><strong>Add to home screen:</strong> tap the Share button in Safari, then <strong>Add to Home Screen</strong> to use this like an app.</p>
+  </div>
+</div>
+
+<script>
+function nowStr(){
+  var n=new Date();
+  return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+}
+
+var S={mode:'sleep',sleepTime:nowStr(),arriveBy:'09:00',driveMin:null};
+
+// Hide install hint if already running as standalone
+if(window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches){
+  document.getElementById('installHint').style.display='none';
+}
+
+// Detect Android for different install hint
+var ua=navigator.userAgent;
+if(/android/i.test(ua)){
+  document.getElementById('installHint').querySelector('p').innerHTML=
+    '<strong>Add to home screen:</strong> tap the menu (⋮) in Chrome, then <strong>Add to Home Screen</strong> to use this like an app.';
+}
+
+function f12(h,m){var ap=h<12?'AM':'PM';var hh=h%12||12;return hh+':'+String(m).padStart(2,'0')+'\u202f'+ap;}
+function addM(ts,mins){
+  var p=ts.split(':');var t=parseInt(p[0])*60+parseInt(p[1])+mins;
+  var w=((t%1440)+1440)%1440;
+  return{h:Math.floor(w/60),m:w%60,next:t>=1440,prev:t<0,
+    str:String(Math.floor(w/60)).padStart(2,'0')+':'+String(w%60).padStart(2,'0')};
+}
+function subM(ts,mins){return addM(ts,-mins);}
+function getSH(){return parseFloat(document.getElementById('sleepHoursIn')?.value)||8;}
+function getRM(){return parseInt(document.getElementById('readyInput')?.value)||40;}
+
+function tRow(disp,dot,label,dim){
+  return '<div class="tl-row">'+
+    '<div class="tl-time'+(dim?' dim':'')+'">'+disp+'</div>'+
+    '<div class="tl-dot'+(dot?(' '+dot):'')+'"></div>'+
+    '<div class="tl-label'+(dot?(' '+dot):'')+(dim?' dim':'')+'">'+label+'</div>'+
+  '</div>';
+}
+function tConn(lbl){
+  return '<div class="conn"><div class="conn-sp"></div><div class="conn-line"></div><div class="conn-lbl">'+lbl+'</div></div>';
+}
+
+function render(){
+  var panel=document.getElementById('panel');if(!panel)return;
+  var rm=getRM();var sh=getSH();var dm=S.driveMin;
+  var dLbl=dm!==null?('~'+dm+' min drive'):'? drive — set in Settings';
+
+  if(S.mode==='sleep'){
+    var sl=S.sleepTime;
+    var sp=sl.split(':');var slh=parseInt(sp[0]),slm=parseInt(sp[1]);
+    var wk=addM(sl,Math.round(sh*60));
+    var lv=addM(wk.str,rm);
+    var ar=dm!==null?addM(lv.str,dm):null;
+
+    panel.innerHTML=
+      '<div class="sub">go to sleep at</div>'+
+      '<input class="time-big" type="time" id="sleepIn" value="'+sl+'">'+
+      '<div class="tl-wrap">'+
+      tRow(f12(slh,slm),'sleep','go to sleep',false)+
+      tConn(sh+'h sleep')+
+      tRow(f12(wk.h,wk.m),'','wake up',false)+
+      tConn('+ '+rm+' min get ready')+
+      tRow(f12(lv.h,lv.m),'','leave home',false)+
+      tConn(dLbl)+
+      (ar?tRow(f12(ar.h,ar.m),'hi','arrive'+(ar.next?' (next day)':''),false)
+         :tRow('--:--','','arrive',true))+
+      '</div>';
+
+    document.getElementById('sleepIn').addEventListener('input',function(){S.sleepTime=this.value;render();});
+
+  } else {
+    var av=S.arriveBy;
+    var p2=av.split(':');var ah=parseInt(p2[0]),am=parseInt(p2[1]);
+    var lv2=dm!==null?subM(av,dm):null;
+    var wk2=lv2?subM(lv2.str,rm):null;
+    var sl2=wk2?subM(wk2.str,Math.round(sh*60)):null;
+
+    var heroHtml='<div class="hero">'+
+      '<div class="hero-label">go to sleep by</div>'+
+      (sl2?
+        '<div class="hero-time">'+f12(sl2.h,sl2.m)+'</div>'+
+        '<div class="hero-sub">'+sh+'h sleep · wake by '+f12(wk2.h,wk2.m)+'</div>'
+      :'<div class="hero-time" style="color:var(--text3);">--:--</div>'+
+        '<div class="hero-sub">Set drive time in Settings</div>')+
+      '</div>';
+
+    var tlHtml=
+      '<div class="section-label">full timeline</div>'+
+      (sl2?tRow(f12(sl2.h,sl2.m),'sleep','go to sleep',false):tRow('--:--','','go to sleep',true))+
+      tConn(sh+'h sleep')+
+      (wk2?tRow(f12(wk2.h,wk2.m),'hi','wake up',false):tRow('--:--','','wake up',true))+
+      tConn('+ '+rm+' min get ready')+
+      (lv2?tRow(f12(lv2.h,lv2.m),'','leave home',false):tRow('--:--','','leave home',true))+
+      tConn(dLbl)+
+      tRow(f12(ah,am),'','arrive',false);
+
+    panel.innerHTML=
+      '<div class="sub">arrive by</div>'+
+      '<input class="time-big" type="time" id="arrIn" value="'+av+'">'+
+      '<div style="height:14px;"></div>'+
+      heroHtml+
+      '<div class="divider"></div>'+
+      '<div class="tl-wrap">'+tlHtml+'</div>';
+
+    document.getElementById('arrIn').addEventListener('input',function(){S.arriveBy=this.value;render();});
+  }
+}
+
+function setMode(m){
+  S.mode=m;
+  document.getElementById('tab0').classList.toggle('active',m==='sleep');
+  document.getElementById('tab1').classList.toggle('active',m==='arrive');
+  render();
+}
+function toggleSettings(){
+  var open=document.getElementById('sbody').style.display==='block';
+  document.getElementById('sbody').style.display=open?'none':'block';
+  document.getElementById('sarrow').textContent=open?'▾':'▴';
+}
+function setManualDrive(){
+  var v=parseInt(document.getElementById('driveManual').value);
+  if(v>0){
+    S.driveMin=v;
+    document.getElementById('driveStatus').textContent='Drive time set to '+v+' min.';
+    render();
+  }
+}
+document.getElementById('readyInput').addEventListener('input',render);
+document.getElementById('sleepHoursIn').addEventListener('input',render);
+
+render();
+</script>
+</body>
+</html>
